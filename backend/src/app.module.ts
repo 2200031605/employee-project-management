@@ -11,7 +11,7 @@ import { ProjectsModule } from './projects/projects.module';
 import { TasksModule } from './tasks/tasks.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AuditLogsModule } from './audit-logs/audit-logs.module';
-
+import { AuthModule } from './auth/auth.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -36,6 +36,7 @@ import { AuditLogsModule } from './audit-logs/audit-logs.module';
     TasksModule,
     NotificationsModule,
     AuditLogsModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
