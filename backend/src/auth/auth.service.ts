@@ -1,10 +1,11 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { createHash, randomUUID } from 'crypto';
+import { createHash,randomBytes, randomUUID } from 'crypto';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 export interface JwtPayload {
   sub: number;
@@ -19,7 +20,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
   ) {}
-
+  private readonly logger = new Logger(AuthService.name);
   async login(dto: LoginDto) {
     const user = await this.usersService.findByEmail(dto.email);
 
@@ -73,6 +74,9 @@ export class AuthService {
       ) as JwtSignOptions['expiresIn'],
     });
 
+    
+    
+
     const refreshToken = await this.jwtService.signAsync(payload, {
       secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
       expiresIn: this.config.getOrThrow<string>(
@@ -89,5 +93,46 @@ export class AuthService {
 
   private hash(token: string) {
     return createHash('sha256').update(token).digest('hex');
+  }
+
+    async forgotPassword(email: string) {
+    // Same response whether or not the email exists
+    const message = 'If this email is registered, a reset link has been sent';
+
+    const user = await this.usersService.findByEmail(email);
+    if (!user || !user.isActive) {
+      return { message };
+    }
+
+    const token = randomBytes(32).toString('hex');
+    const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+    await this.usersService.setResetToken(user.id, this.hash(token), expires);
+
+    // Simulated email: a real app would send this link by mail
+    this.logger.log(
+      `Password reset link for ${user.email}: http://localhost:4200/reset-password?token=${token}`,
+    );
+
+    return { message };
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    const user = await this.usersService.findByResetTokenHash(
+      this.hash(dto.token),
+    );
+
+    if (
+      !user ||
+      !user.isActive ||
+      !user.resetTokenExpires ||
+      user.resetTokenExpires < new Date()
+    ) {
+      throw new BadRequestException('Invalid or expired reset token');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    await this.usersService.updatePassword(user.id, passwordHash);
+
+    return { message: 'Password has been reset successfully' };
   }
 }

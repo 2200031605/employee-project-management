@@ -42,4 +42,25 @@ export class UsersService {
   updateRefreshToken(id: number, refreshTokenHash: string | null) {
     return this.usersRepo.update(id, { refreshTokenHash });
   }
+
+    setResetToken(id: number, resetTokenHash: string, resetTokenExpires: Date) {
+    return this.usersRepo.update(id, { resetTokenHash, resetTokenExpires });
+  }
+
+  findByResetTokenHash(resetTokenHash: string) {
+    return this.usersRepo
+      .createQueryBuilder('user')
+      .where('user.resetTokenHash = :resetTokenHash', { resetTokenHash })
+      .getOne();
+  }
+
+  // New password saved; reset token and all sessions cleared
+  updatePassword(id: number, passwordHash: string) {
+    return this.usersRepo.update(id, {
+      passwordHash,
+      resetTokenHash: null,
+      resetTokenExpires: null,
+      refreshTokenHash: null,
+    });
+  }
 }
