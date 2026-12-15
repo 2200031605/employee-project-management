@@ -48,9 +48,9 @@ export class AuthController {
   @Get('me')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get the logged-in user' })
+  @ApiOperation({ summary: 'Get the logged-in user and permissions' })
   me(@CurrentUser() user: AuthUser) {
-    return user;
+    return this.authService.me(user);
   }
 
     @Post('forgot-password')

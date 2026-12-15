@@ -6,6 +6,8 @@ import { createHash,randomBytes, randomUUID } from 'crypto';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { RolesService } from '../roles/roles.service';
+import type { AuthUser } from './current-user.decorator';
 
 export interface JwtPayload {
   sub: number;
@@ -19,6 +21,7 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
+    private readonly rolesService: RolesService,
   ) {}
   private readonly logger = new Logger(AuthService.name);
   async login(dto: LoginDto) {
@@ -114,6 +117,18 @@ export class AuthService {
     );
 
     return { message };
+  }
+
+    async me(user: AuthUser) {
+    const permissions = await this.rolesService.getPermissionsForRole(
+      user.roleId,
+    );
+    return {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      permissions,
+    };
   }
 
   async resetPassword(dto: ResetPasswordDto) {
