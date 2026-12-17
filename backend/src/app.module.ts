@@ -12,6 +12,8 @@ import { TasksModule } from './tasks/tasks.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AuditLogsModule } from './audit-logs/audit-logs.module';
 import { AuthModule } from './auth/auth.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -37,6 +39,7 @@ import { AuthModule } from './auth/auth.module';
     NotificationsModule,
     AuditLogsModule,
     AuthModule,
+    DashboardModule
   ],
   controllers: [AppController],
   providers: [AppService],
