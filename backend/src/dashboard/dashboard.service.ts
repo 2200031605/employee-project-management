@@ -19,7 +19,8 @@ export class DashboardService {
   private baseTasks(user: AuthUser, projectId?: number) {
     const qb = this.taskRepo
       .createQueryBuilder('t')
-      .leftJoinAndSelect('t.assignee', 'a');
+      .leftJoinAndSelect('t.assignee', 'a')
+      .leftJoinAndSelect('t.project', 'p');
     if (user.role === 'Employee') qb.andWhere('a.userId = :uid', { uid: user.id });
     if (projectId) qb.andWhere('t.projectId = :projectId', { projectId });
     return qb;

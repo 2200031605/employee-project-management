@@ -1,0 +1,58 @@
+<h2>Dashboard</h2>
+
+@if (summary(); as s) {
+  <div class="cards">
+    <mat-card>
+      <mat-card-content>
+        <div class="num">{{ s.totalTasks }}</div>
+        <div>Total tasks</div>
+      </mat-card-content>
+    </mat-card>
+    <mat-card>
+      <mat-card-content>
+        <div class="num overdue">{{ s.overdueTasks }}</div>
+        <div>Overdue tasks</div>
+      </mat-card-content>
+    </mat-card>
+    @if (s.totalProjects !== undefined) {
+      <mat-card>
+        <mat-card-content>
+          <div class="num">{{ s.totalProjects }}</div>
+          <div>Projects</div>
+        </mat-card-content>
+      </mat-card>
+      <mat-card>
+        <mat-card-content>
+          <div class="num">{{ s.activeEmployees }}</div>
+          <div>Active employees</div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+}
+
+<h3>Task board</h3>
+<div class="board">
+  @for (col of columns(); track col.status) {
+    <div class="column">
+      <div class="column-head">
+        {{ labels[col.status] }}
+        <span class="badge">{{ col.count }}</span>
+      </div>
+      @for (task of col.tasks; track task.id) {
+        <mat-card class="task">
+          <mat-card-content>
+            <div class="title">{{ task.title }}</div>
+            <div class="meta">{{ task.project?.code }} | {{ task.priority }}</div>
+            <div class="meta">
+              {{ task.assignee?.name ?? 'Unassigned' }}
+              @if (task.dueDate) { | Due {{ task.dueDate }} }
+            </div>
+          </mat-card-content>
+        </mat-card>
+      } @empty {
+        <p class="empty">No tasks</p>
+      }
+    </div>
+  }
+</div>
